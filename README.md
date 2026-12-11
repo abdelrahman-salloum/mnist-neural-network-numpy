@@ -11,9 +11,18 @@ An interactive handwritten digit recognition web application powered by a two-la
 - **Inference Pipeline:** Flask backend decodes Base64 canvas drawings, composites onto a solid black background, converts to grayscale, downsamples to 28×28 using LANCZOS resampling, normalizes pixel values to `[0, 1]`, and returns the predicted digit with confidence score.
 
 ## How to Run
--**pip install -r requirements.txt**
--**python app.py**
-# Open http://127.0.0.1:5000 in your browser
+
+1. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+2. Start the server:
+```bash
+python app.py
+```
+
+3. Open `[http://127.0.0.1:5000](http://127.0.0.1:5000)` in your browser, draw a digit (0–9), and click **Predict**.
 
 ## Project Structure
 ```text
