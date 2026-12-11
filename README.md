@@ -17,3 +17,7 @@ An interactive handwritten digit recognition web application powered by a two-la
 ├── requirements.txt       # Python dependencies
 └── templates/
     └── index.html         # Interactive HTML5 drawing canvas
+## How to Run
+pip install -r requirements.txt
+python app.py
+# Open http://127.0.0.1:5000 in your browser
