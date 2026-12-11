@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MNIST Digit Recognizer</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        /* The canvas is black because MNIST images have black backgrounds and white digits */
+        #canvas { border: 2px solid #333; background-color: black; cursor: crosshair; }
+        button { padding: 10px 20px; font-size: 16px; margin: 10px; cursor: pointer; }
+        h1 { color: #333; }
+        #prediction { color: #d9534f; font-size: 2em; }
+    </style>
+</head>
+<body>
+
+    <h1>Draw a Digit (0-9)</h1>
+    <canvas id="canvas" width="280" height="280"></canvas>
+    <br>
+    <button onclick="clearCanvas()">Clear</button>
+    <button onclick="predictDigit()">Predict</button>
+    <h2 id="prediction">Prediction: --</h2>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const predictionEl = document.getElementById('prediction');
+        let isDrawing = false;
+
+        function resetCanvasBackground() {
+            ctx.fillStyle = 'black';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 18;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+
+        resetCanvasBackground();
+
+        function getPosition(e) {
+            const rect = canvas.getBoundingClientRect();
+            const point = e.touches ? e.touches[0] : e;
+            return {
+                x: (point.clientX - rect.left) * (canvas.width / rect.width),
+                y: (point.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function startDrawing(e) {
+            e.preventDefault();
+            const pos = getPosition(e);
+            isDrawing = true;
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            ctx.lineTo(pos.x + 0.01, pos.y + 0.01);
+            ctx.stroke();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            const pos = getPosition(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        // Mouse events for drawing
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', stopDrawing);
+
+        // Touch events for drawing
+        canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        window.addEventListener('touchend', stopDrawing);
+
+        function clearCanvas() {
+            resetCanvasBackground();
+            predictionEl.innerText = "Prediction: --";
+        }
+
+        async function predictDigit() {
+            if (window.location.protocol === 'file:') {
+                predictionEl.innerText = "Error: Run app.py and open http://127.0.0.1:5000";
+                return;
+            }
+
+            try {
+                // Get image data as Base64 string
+                const dataURL = canvas.toDataURL('image/png');
+
+                // Send to Flask backend
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: dataURL })
+                });
+
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    throw new Error(`Server returned HTTP ${response.status} (make sure Flask app.py is running)`);
+                }
+
+                const result = await response.json();
+                if (!response.ok) {
+                    predictionEl.innerText = result.error || "Prediction failed";
+                    return;
+                }
+
+                const confText = result.confidence !== undefined ? ` (${result.confidence}%)` : '';
+                predictionEl.innerText = "Prediction: " + result.prediction + confText;
+            } catch (err) {
+                console.error(err);
+                predictionEl.innerText = "Error: " + err.message;
+            }
+        }
+    </script>
+</body>
+</html>
