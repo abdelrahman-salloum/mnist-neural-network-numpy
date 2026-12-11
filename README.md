@@ -10,6 +10,11 @@ An interactive handwritten digit recognition web application powered by a two-la
 - **Interactive Frontend:** HTML5 280×280 drawing canvas supporting both mouse and touch input.
 - **Inference Pipeline:** Flask backend decodes Base64 canvas drawings, composites onto a solid black background, converts to grayscale, downsamples to 28×28 using LANCZOS resampling, normalizes pixel values to `[0, 1]`, and returns the predicted digit with confidence score.
 
+## How to Run
+pip install -r requirements.txt
+python app.py
+# Open http://127.0.0.1:5000 in your browser
+
 ## Project Structure
 ```text
 ├── app.py                 # Flask server & NumPy forward propagation
@@ -17,7 +22,3 @@ An interactive handwritten digit recognition web application powered by a two-la
 ├── requirements.txt       # Python dependencies
 └── templates/
     └── index.html         # Interactive HTML5 drawing canvas
-## How to Run
-pip install -r requirements.txt
-python app.py
-# Open http://127.0.0.1:5000 in your browser
